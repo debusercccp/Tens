@@ -115,33 +115,54 @@ fn senza_tasti_la_camera_non_si_sposta() {
 fn il_pitch_resta_bloccato_sotto_la_verticale() {
     let (mut camera, mut controller, mut input) = setup();
 
-    // Una spinta del mouse enorme, ben oltre la verticale.
-    input.mouse_motion(0.0, -100_000.0);
+    // Spinte del mouse enormi, ben oltre la verticale, in entrambi i versi.
+    input.mouse_motion(0.0, 100_000.0);
     controller.update(&mut camera, &input, 1.0);
     assert!(controller.pitch < std::f32::consts::FRAC_PI_2, "pitch {}", controller.pitch);
+    assert!(controller.forward().dot(Vec3::Y) < 0.9999, "vista parallela a up");
 
-    let su = controller.forward();
-    assert!(su.dot(Vec3::Y) < 0.9999, "vista parallela a up");
-
-    input.mouse_motion(0.0, 200_000.0);
+    input.mouse_motion(0.0, -200_000.0);
     controller.update(&mut camera, &input, 1.0);
     assert!(controller.pitch > -std::f32::consts::FRAC_PI_2, "pitch {}", controller.pitch);
+    assert!(controller.forward().dot(Vec3::Y) > -0.9999, "vista parallela a up");
 }
 
-/// Mouse verso destra: lo sguardo ruota verso destra, cioe verso il vecchio
-/// versore `right`.
+/// Convenzione scelta per questo progetto: gli assi del mouse sono invertiti
+/// rispetto al solito FPS. Mouse a destra guarda a sinistra, mouse giu guarda su.
 #[test]
-fn il_mouse_ruota_lo_sguardo() {
+fn di_default_gli_assi_del_mouse_sono_invertiti() {
     let (mut camera, mut controller, mut input) = setup();
-    let prima = controller.forward();
+    assert!(controller.invert_x && controller.invert_y);
+
     let destra = controller.right();
+    let prima = controller.forward();
 
-    input.mouse_motion(50.0, 0.0);
+    input.mouse_motion(50.0, 50.0);
     controller.update(&mut camera, &input, 0.0);
-
     let dopo = controller.forward();
-    assert!(dopo.dot(destra) > 0.0, "lo sguardo non e ruotato verso destra");
-    assert!(dopo.dot(prima) < 0.9999, "lo sguardo non e cambiato");
+
+    assert!(dopo.dot(destra) < 0.0, "mouse a destra: lo sguardo dovrebbe andare a sinistra");
+    assert!(dopo.y > prima.y, "mouse in basso: lo sguardo dovrebbe alzarsi");
     // Rotazione pura: nessuno spostamento.
+    assert_eq!(camera.eye, Camera::default().eye);
+}
+
+/// Spegnendo i flag si torna alla convenzione FPS standard: mouse a destra
+/// guarda a destra, mouse giu guarda giu.
+#[test]
+fn coi_flag_spenti_si_torna_alla_convenzione_fps() {
+    let (mut camera, mut controller, mut input) = setup();
+    controller.invert_x = false;
+    controller.invert_y = false;
+
+    let destra = controller.right();
+    let prima = controller.forward();
+
+    input.mouse_motion(50.0, 50.0);
+    controller.update(&mut camera, &input, 0.0);
+    let dopo = controller.forward();
+
+    assert!(dopo.dot(destra) > 0.0, "mouse a destra: lo sguardo dovrebbe andare a destra");
+    assert!(dopo.y < prima.y, "mouse in basso: lo sguardo dovrebbe abbassarsi");
     assert_eq!(camera.eye, Camera::default().eye);
 }

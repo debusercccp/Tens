@@ -22,6 +22,10 @@ pub struct CameraController {
     pub speed: f32,
     /// Radianti per pixel di movimento del mouse.
     pub sensitivity: f32,
+    /// Mouse a destra fa guardare a sinistra.
+    pub invert_x: bool,
+    /// Mouse in basso fa guardare in alto.
+    pub invert_y: bool,
 }
 
 impl CameraController {
@@ -33,6 +37,8 @@ impl CameraController {
             pitch: dir.y.clamp(-1.0, 1.0).asin(),
             speed: 4.0,
             sensitivity: 0.0025,
+            invert_x: true,
+            invert_y: true,
         }
     }
 
@@ -51,10 +57,16 @@ impl CameraController {
     /// Da chiamare una volta per frame, prima di `Input::end_frame`.
     pub fn update(&mut self, camera: &mut Camera, input: &Input, delta: f32) {
         let (dx, dy) = input.mouse_delta;
-        self.yaw += dx as f32 * self.sensitivity;
-        // In winit la Y del mouse cresce verso il basso: invertendola, spingere
-        // il mouse in avanti alza lo sguardo.
-        self.pitch = (self.pitch - dy as f32 * self.sensitivity).clamp(-LIMITE_PITCH, LIMITE_PITCH);
+        // Entrambi gli assi sono invertiti rispetto alla convenzione FPS: e la
+        // convenzione voluta qui. Per tornare allo standard basta girare i due
+        // segni (`+= dx` e `- dy`), o mettere a `false` i campi `invert_*`.
+        let segno_x = if self.invert_x { -1.0 } else { 1.0 };
+        let segno_y = if self.invert_y { 1.0 } else { -1.0 };
+
+        self.yaw += segno_x * dx as f32 * self.sensitivity;
+        // In winit la Y del mouse cresce verso il basso.
+        self.pitch =
+            (self.pitch + segno_y * dy as f32 * self.sensitivity).clamp(-LIMITE_PITCH, LIMITE_PITCH);
 
         let forward = self.forward();
         let right = self.right();

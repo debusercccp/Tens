@@ -14,7 +14,7 @@ indicizzati, depth buffer, luce direzionale e una model matrix per entita.
 | Tasto           | Azione                                  |
 | --------------- | --------------------------------------- |
 | Click sinistro  | Cattura il cursore (attiva il mouse look)|
-| Mouse           | Ruota la vista                           |
+| Mouse           | Ruota la vista (assi invertiti, vedi sotto) |
 | `W` `A` `S` `D` | Muove sul piano di vista                 |
 | `Spazio`        | Sale                                     |
 | `Shift` sin.    | Scende                                   |
@@ -58,6 +58,11 @@ di rendering si saltano invece di fallire.
 si aspetta, quindi non serve la matrice di correzione tipica di OpenGL. La
 surface e `Surface<'static>` tenuta viva da un `Arc<Window>`, per non trascinare
 lifetime nel renderer.
+
+Il mouse look e **invertito su entrambi gli assi** rispetto alla convenzione FPS:
+mouse a destra guarda a sinistra, mouse in basso guarda in alto. E una scelta
+deliberata, controllata da `CameraController::invert_x` / `invert_y`: mettili a
+`false` per la convenzione standard.
 
 La cattura del cursore prova `CursorGrabMode::Locked` e ripiega su `Confined`,
 che su X11 e l'unica supportata; se falliscono entrambe il mouse look resta
