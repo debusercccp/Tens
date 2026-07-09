@@ -1,0 +1,21 @@
+[package]
+name = "tens"
+version = "0.1.0"
+edition = "2021"
+description = "Motore grafico 3D minimale su wgpu e winit"
+
+[dependencies]
+wgpu = "29"
+winit = "0.30"
+pollster = "0.4"
+bytemuck = { version = "1", features = ["derive"] }
+glam = "0.30"
+anyhow = "1"
+log = "0.4"
+env_logger = "0.11"
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
